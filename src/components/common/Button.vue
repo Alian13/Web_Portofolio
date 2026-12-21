@@ -1,43 +1,42 @@
 <template>
   <button
+    :type="type"
     :class="[
-      'px-4 sm:px-6 py-2.5 sm:py-3 rounded-lg font-semibold transition-all duration-300',
-      'focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-cyber-bg focus:ring-cyber-primary',
-      'active:scale-95 active:duration-100',
-      'touch-manipulation select-none',
+      'inline-flex items-center justify-center gap-2 px-5 sm:px-6 py-3 rounded-xl font-semibold text-sm sm:text-base transition-all duration-200',
+      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-cyber-bg focus-visible:ring-cyber-primary',
+      'active:scale-[0.98] touch-manipulation select-none cursor-pointer',
       variantClasses,
     ]"
-    @mousedown="onMouseDown"
-    @mouseup="onMouseUp"
   >
     <slot />
   </button>
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed } from 'vue'
+
+defineOptions({ name: 'AppButton' })
 
 const props = defineProps({
   variant: {
     type: String,
-    default: 'primary', // primary, secondary, outline
+    default: 'primary',
   },
-});
+  type: {
+    type: String,
+    default: 'button',
+  },
+})
 
 const variantClasses = computed(() => {
   const variants = {
-    primary: 'bg-gradient-to-r from-cyber-primary to-cyber-secondary text-cyber-bg hover:shadow-[0_0_30px_rgba(0,212,255,0.5)] disabled:opacity-50 disabled:cursor-not-allowed',
-    secondary: 'bg-gradient-to-r from-cyber-secondary to-cyber-primary text-cyber-text hover:shadow-[0_0_30px_rgba(124,58,237,0.5)] disabled:opacity-50 disabled:cursor-not-allowed',
-    outline: 'border-2 border-cyber-primary text-cyber-primary hover:bg-cyber-primary hover:text-cyber-bg disabled:opacity-50 disabled:cursor-not-allowed',
-  };
-  return variants[props.variant] || variants.primary;
-});
-
-const onMouseDown = (e) => {
-  e.currentTarget.style.transform = 'scale(0.98)';
-};
-
-const onMouseUp = (e) => {
-  e.currentTarget.style.transform = '';
-};
+    primary:
+      'bg-cyber-primary text-zinc-950 font-semibold hover:bg-[#F2B42D] hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed',
+    secondary:
+      'bg-cyber-elevated text-cyber-text border border-white/10 hover:border-cyber-primary/50 hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed',
+    outline:
+      'border border-white/15 bg-transparent text-cyber-text hover:border-cyber-primary/60 hover:text-cyber-primary hover:-translate-y-0.5 disabled:opacity-50 disabled:cursor-not-allowed',
+  }
+  return variants[props.variant] || variants.primary
+})
 </script>

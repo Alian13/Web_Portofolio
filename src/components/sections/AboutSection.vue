@@ -1,78 +1,79 @@
 <template>
-  <section id="about" class="section-container py-20 md:py-17">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-      <div class="mb-16">
-        <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text">About Me</h2>
-        <div class="w-20 h-1 bg-gradient-to-r from-cyber-primary to-cyber-secondary rounded-full" />
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <!-- Left Content -->
-        <div>
-          <p class="text-lg text-cyber-textSecondary mb-6 leading-relaxed">
-            I'm a passionate Informatics student with a strong focus on network engineering and cybersecurity.
-            With hands-on experience in infrastructure design and security protocols, I'm committed to building
-            robust and secure systems that protect organizations from evolving threats.
+  <section id="about" class="border-b-3 border-raw-ink bg-raw-bg">
+    <div class="max-w-[1180px] mx-auto px-4 sm:px-6 py-12 md:py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        <div class="lg:col-span-4">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-muted mb-2">
+            01 / Profile
           </p>
-
-          <p class="text-lg text-cyber-textSecondary mb-8 leading-relaxed">
-            My journey in tech started with a curiosity about how systems work. Today, I combine theoretical
-            knowledge with practical skills to deliver solutions that matter.
-          </p>
-
-          <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <div class="w-3 h-3 rounded-full bg-cyber-primary" />
-              <span class="text-cyber-text">University: Institut Teknologi Kalimantan</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="w-3 h-3 rounded-full bg-cyber-primary" />
-              <span class="text-cyber-text">Degree: Bachelor of Informatics</span>
-            </div>
-            <div class="flex items-center gap-3">
-              <div class="w-3 h-3 rounded-full bg-cyber-primary" />
-              <span class="text-cyber-text">Focus: Network Engineering & Cybersecurity</span>
-            </div>
-          </div>
+          <h2
+            class="font-display text-raw-ink uppercase leading-[1.05]"
+            style="font-size: clamp(1.85rem, 4vw, 3rem)"
+          >
+            Background &amp; Stack
+          </h2>
         </div>
 
-        <!-- Right Content - Info Cards -->
-        <div class="grid grid-cols-2 gap-4">
-          <GlassCard>
-            <div class="text-center">
-              <div class="text-4xl font-bold gradient-text mb-2">
-                <span ref="counter1">0</span><span>+</span>
-              </div>
-              <p class="text-cyber-textSecondary text-sm">Projects Completed</p>
-            </div>
-          </GlassCard>
+        <div class="lg:col-span-8 space-y-8">
+          <p class="text-base sm:text-lg text-raw-ink leading-[1.65]">
+            {{ store.data.about.description }}
+          </p>
 
-          <GlassCard>
-            <div class="text-center">
-              <div class="text-4xl font-bold gradient-text mb-2">
-                <span ref="counter2">0</span><span>+</span>
-              </div>
-              <p class="text-cyber-textSecondary text-sm">Technical Roles</p>
+          <!-- Specification rows replace repetitive stat boxes -->
+          <dl class="border-t-3 border-b-3 border-raw-ink divide-y-2 divide-raw-ink">
+            <div class="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+              <dt class="font-mono text-xs font-bold uppercase tracking-wider text-raw-muted">
+                University
+              </dt>
+              <dd class="sm:col-span-2 text-base font-semibold text-raw-ink">
+                {{ store.data.about.university }}
+              </dd>
             </div>
-          </GlassCard>
+            <div class="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+              <dt class="font-mono text-xs font-bold uppercase tracking-wider text-raw-muted">
+                Degree
+              </dt>
+              <dd class="sm:col-span-2 text-base font-semibold text-raw-ink">
+                {{ store.data.about.degree }}
+              </dd>
+            </div>
+            <div class="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+              <dt class="font-mono text-xs font-bold uppercase tracking-wider text-raw-muted">
+                Primary Focus
+              </dt>
+              <dd class="sm:col-span-2 text-base font-semibold text-raw-ink">
+                {{ store.data.about.focus }}
+              </dd>
+            </div>
+            <div class="py-3.5 grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-4">
+              <dt class="font-mono text-xs font-bold uppercase tracking-wider text-raw-muted">
+                Verified Output
+              </dt>
+              <dd class="sm:col-span-2 font-mono text-sm text-raw-ink">
+                {{ store.data.projects.length }} documented projects,
+                {{ store.data.experience.length }} technical roles,
+                {{ store.data.certifications.length }} certifications
+              </dd>
+            </div>
+          </dl>
 
-          <GlassCard>
-            <div class="text-center">
-              <div class="text-4xl font-bold gradient-text mb-2">
-                <span ref="counter3">0</span><span>+</span>
-              </div>
-              <p class="text-cyber-textSecondary text-sm">Internship Experience</p>
-            </div>
-          </GlassCard>
-
-          <GlassCard>
-            <div class="text-center">
-              <div class="text-4xl font-bold gradient-text mb-2">
-                <span ref="counter4">0</span><span>+</span>
-              </div>
-              <p class="text-cyber-textSecondary text-sm">Students Mentored</p>
-            </div>
-          </GlassCard>
+          <div>
+            <h3 class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-ink mb-3">
+              Core Technologies &amp; Tools
+            </h3>
+            <ul v-if="store.data.coreSkills?.length" class="flex flex-wrap gap-2">
+              <li
+                v-for="skill in store.data.coreSkills"
+                :key="skill"
+                class="px-3 py-1.5 border-2 border-raw-ink bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-wider"
+              >
+                {{ skill }}
+              </li>
+            </ul>
+            <p v-else class="text-sm text-raw-muted">
+              No technologies listed yet.
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -80,62 +81,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
-import GlassCard from '@/components/common/GlassCard.vue';
+import { usePortfolioStore } from '@/stores/portfolio'
 
-const counter1 = ref(null);
-const counter2 = ref(null);
-const counter3 = ref(null);
-const counter4 = ref(null);
-
-const animateCounter = (element, target, duration = 2000) => {
-  if (!element) return;
-  
-  const start = 0;
-  const startTime = Date.now();
-  
-  const updateCounter = () => {
-    const elapsed = Date.now() - startTime;
-    const progress = Math.min(elapsed / duration, 1);
-    const current = Math.floor(progress * (target - start) + start);
-    
-    element.textContent = current;
-    
-    if (progress < 1) {
-      requestAnimationFrame(updateCounter);
-    } else {
-      element.textContent = target;
-    }
-  };
-  
-  updateCounter();
-};
-
-const animateAllCounters = () => {
-  // Stagger the animations slightly for better visual effect
-  setTimeout(() => animateCounter(counter1.value, 5, 2000), 0);
-  setTimeout(() => animateCounter(counter2.value, 3, 2000), 100);
-  setTimeout(() => animateCounter(counter3.value, 2, 2000), 200);
-  setTimeout(() => animateCounter(counter4.value, 100, 2000), 300);
-};
-
-onMounted(() => {
-  // Use Intersection Observer to trigger animation when section becomes visible
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          animateAllCounters();
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.3 }
-  );
-
-  const section = document.getElementById('about');
-  if (section) {
-    observer.observe(section);
-  }
-});
+const store = usePortfolioStore()
 </script>

@@ -1,112 +1,151 @@
 <template>
-  <canvas ref="canvas" class="fixed inset-0 -z-10" />
+  <canvas ref="canvas" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true" />
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue'
 
-const canvas = ref(null);
-let animationId = null;
-let nodes = [];
-let mouse = { x: 0, y: 0 };
+const canvas = ref(null)
+let animationId = null
+let cleanup = null
 
 onMounted(() => {
-  const ctx = canvas.value.getContext('2d');
-  canvas.value.width = window.innerWidth;
-  canvas.value.height = window.innerHeight;
+  const el = canvas.value
+  if (!el) return
+  const ctx = el.getContext('2d')
+  if (!ctx) return
 
-  // Create nodes
-  const nodeCount = 50;
-  for (let i = 0; i < nodeCount; i++) {
-    nodes.push({
-      x: Math.random() * canvas.value.width,
-      y: Math.random() * canvas.value.height,
-      vx: (Math.random() - 0.5) * 0.5,
-      vy: (Math.random() - 0.5) * 0.5,
-      radius: Math.random() * 2 + 1,
-    });
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  let width = window.innerWidth
+  let height = window.innerHeight
+  let nodes = []
+  const mouse = { x: -9999, y: -9999 }
+
+  const initNodes = () => {
+    const count = Math.min(Math.max(Math.floor((width * height) / 26000), 28), 64)
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: (Math.random() - 0.5) * 0.35,
+      radius: Math.random() * 1.6 + 0.8,
+    }))
   }
 
-  // Mouse tracking
-  const handleMouseMove = (e) => {
-    mouse.x = e.clientX;
-    mouse.y = e.clientY;
-  };
+  const resize = () => {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    width = window.innerWidth
+    height = window.innerHeight
+    el.width = Math.floor(width * dpr)
+    el.height = Math.floor(height * dpr)
+    el.style.width = `${width}px`
+    el.style.height = `${height}px`
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    initNodes()
+    if (prefersReducedMotion) drawFrame(false)
+  }
 
-  window.addEventListener('mousemove', handleMouseMove);
+  const drawFrame = (step = true) => {
+    ctx.clearRect(0, 0, width, height)
 
-  // Animation loop
-  const animate = () => {
-    // Clear canvas
-    ctx.fillStyle = 'rgba(10, 10, 10, 0.1)';
-    ctx.fillRect(0, 0, canvas.value.width, canvas.value.height);
+    for (let i = 0; i < nodes.length; i++) {
+      const node = nodes[i]
 
-    // Update and draw nodes
-    nodes.forEach((node, i) => {
-      // Move node
-      node.x += node.vx;
-      node.y += node.vy;
+      if (step) {
+        node.x += node.vx
+        node.y += node.vy
 
-      // Bounce off walls
-      if (node.x < 0 || node.x > canvas.value.width) node.vx *= -1;
-      if (node.y < 0 || node.y > canvas.value.height) node.vy *= -1;
+        if (node.x < 0 || node.x > width) node.vx *= -1
+        if (node.y < 0 || node.y > height) node.vy *= -1
 
-      // Mouse interaction
-      const dx = mouse.x - node.x;
-      const dy = mouse.y - node.y;
-      const dist = Math.sqrt(dx * dx + dy * dy);
-
-      if (dist < 150) {
-        node.x -= (dx / dist) * 2;
-        node.y -= (dy / dist) * 2;
+        const dx = mouse.x - node.x
+        const dy = mouse.y - node.y
+        const dist = Math.hypot(dx, dy)
+        if (dist > 0 && dist < 140) {
+          const force = (1 - dist / 140) * 1.1
+          node.x -= (dx / dist) * force
+          node.y -= (dy / dist) * force
+        }
       }
 
-      // Draw node
-      ctx.fillStyle = 'rgba(0, 212, 255, 0.5)';
-      ctx.beginPath();
-      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = 'rgba(212, 196, 168, 0.22)'
+      ctx.beginPath()
+      ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2)
+      ctx.fill()
 
-      // Draw connections
-      nodes.slice(i + 1).forEach((otherNode) => {
-        const dx = otherNode.x - node.x;
-        const dy = otherNode.y - node.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
+      for (let j = i + 1; j < nodes.length; j++) {
+        const other = nodes[j]
+        const dx = other.x - node.x
+        const dy = other.y - node.y
+        const dist = Math.hypot(dx, dy)
 
-        if (dist < 150) {
-          ctx.strokeStyle = `rgba(0, 212, 255, ${0.2 * (1 - dist / 150)})`;
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(node.x, node.y);
-          ctx.lineTo(otherNode.x, otherNode.y);
-          ctx.stroke();
+        if (dist < 145) {
+          ctx.strokeStyle = `rgba(229, 160, 13, ${0.08 * (1 - dist / 145)})`
+          ctx.lineWidth = 0.85
+          ctx.beginPath()
+          ctx.moveTo(node.x, node.y)
+          ctx.lineTo(other.x, other.y)
+          ctx.stroke()
         }
-      });
-    });
+      }
+    }
+  }
 
-    animationId = requestAnimationFrame(animate);
-  };
+  const animate = () => {
+    drawFrame(true)
+    animationId = requestAnimationFrame(animate)
+  }
 
-  animate();
+  const start = () => {
+    if (!prefersReducedMotion && !animationId && !document.hidden) {
+      animationId = requestAnimationFrame(animate)
+    }
+  }
 
-  // Handle resize
-  const handleResize = () => {
-    canvas.value.width = window.innerWidth;
-    canvas.value.height = window.innerHeight;
-  };
+  const stop = () => {
+    if (animationId) {
+      cancelAnimationFrame(animationId)
+      animationId = null
+    }
+  }
 
-  window.addEventListener('resize', handleResize);
+  const handleMouseMove = (e) => {
+    mouse.x = e.clientX
+    mouse.y = e.clientY
+  }
 
-  onUnmounted(() => {
-    if (animationId) cancelAnimationFrame(animationId);
-    window.removeEventListener('mousemove', handleMouseMove);
-    window.removeEventListener('resize', handleResize);
-  });
-});
+  const handleMouseLeave = () => {
+    mouse.x = -9999
+    mouse.y = -9999
+  }
+
+  const handleVisibility = () => {
+    if (document.hidden) stop()
+    else start()
+  }
+
+  resize()
+  if (prefersReducedMotion) {
+    drawFrame(false)
+  } else {
+    start()
+  }
+
+  window.addEventListener('resize', resize, { passive: true })
+  window.addEventListener('mousemove', handleMouseMove, { passive: true })
+  window.addEventListener('mouseleave', handleMouseLeave, { passive: true })
+  document.addEventListener('visibilitychange', handleVisibility)
+
+  cleanup = () => {
+    stop()
+    window.removeEventListener('resize', resize)
+    window.removeEventListener('mousemove', handleMouseMove)
+    window.removeEventListener('mouseleave', handleMouseLeave)
+    document.removeEventListener('visibilitychange', handleVisibility)
+  }
+})
+
+onUnmounted(() => {
+  cleanup?.()
+})
 </script>
-
-<style scoped>
-canvas {
-  pointer-events: none;
-}
-</style>

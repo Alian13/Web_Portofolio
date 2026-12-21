@@ -3,115 +3,194 @@
 @tailwind utilities;
 
 :root {
-  --cyber-bg: #0A0A0A;
-  --cyber-card: rgba(255, 255, 255, 0.05);
-  --cyber-primary: #00D4FF;
-  --cyber-secondary: #7C3AED;
-  --cyber-text: #FFFFFF;
-  --cyber-text-secondary: #A1A1AA;
+  color-scheme: light;
+  --raw-bg: #ffffff;
+  --raw-ink: #000000;
+  --raw-muted: #3f3f46;
+  --raw-sunken: #f0f0f0;
+  --raw-link: #0000ff;
+  --raw-error: #cc0000;
+  --raw-success: #008000;
+  --scrollbar-thumb: #000000;
+  --scrollbar-track: #f0f0f0;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0A0A0A;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 212, 255, 0.5);
-  border-radius: 5px;
-  transition: all 0.3s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 212, 255, 0.8);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
-}
-
-/* Smooth scroll behavior */
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
 }
 
-/* Global styles */
-* {
-  @apply antialiased;
-}
-
-body {
-  @apply bg-cyber-bg text-cyber-text;
-}
-
-/* Glass effect */
-.glass {
-  @apply bg-cyber-card backdrop-blur-lg border border-white border-opacity-10;
-}
-
-/* Gradient text */
-.gradient-text {
-  @apply bg-gradient-to-r from-cyber-primary via-cyber-secondary to-cyber-primary bg-clip-text text-transparent;
-  -webkit-text-fill-color: transparent;
-  -webkit-background-clip: text;
-}
-
-/* Neon glow effect */
-.glow-effect {
-  @apply drop-shadow-[0_0_20px_rgba(0,212,255,0.5)];
-}
-
-.glow-effect:hover {
-  @apply drop-shadow-[0_0_40px_rgba(0,212,255,0.8)];
-}
-
-/* Cyber line */
-.cyber-line {
-  @apply relative;
-}
-
-.cyber-line::before {
-  @apply absolute bottom-0 left-0 h-[2px] w-0 bg-cyber-primary transition-all duration-300 group-hover:w-full;
-  content: '';
-}
-
-/* Smooth transitions */
-.transition-smooth {
-  @apply transition-all duration-300 ease-out;
-}
-
-/* Section container */
-.section-container {
-  @apply min-h-screen flex items-center justify-center relative overflow-hidden;
-}
-
-/* Animated background */
-@keyframes animatedGradient {
-  0%, 100% {
-    background-position: 0% 50%;
+@supports not (scrollbar-color: auto) {
+  html {
+    scrollbar-width: auto;
   }
-  50% {
-    background-position: 100% 50%;
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
   }
 }
 
-.animated-gradient {
-  background-size: 400% 400%;
-  animation: animatedGradient 15s ease infinite;
-}
-
-/* Loading pulse */
-@keyframes loadingPulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
-.loading-pulse {
-  animation: loadingPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@layer base {
+  body {
+    @apply bg-raw-bg text-raw-ink font-sans leading-relaxed antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-display tracking-tight;
+  }
+
+  /* Base pointer affordance for all native interactive controls (R-39) */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type='checkbox']:not(:disabled),
+  input[type='radio']:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
+  :disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--raw-link);
+    outline-offset: 2px;
+  }
+
+  .raw-inverted :focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+}
+
+/* RawBlock hyperlink reserved blue (#0000FF) */
+.raw-hyperlink {
+  color: var(--raw-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+}
+
+.raw-hyperlink:hover {
+  background-color: var(--raw-ink);
+  color: var(--raw-bg);
+  text-decoration: none;
+}
+
+.raw-btn-primary {
+  @apply inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-raw-ink text-raw-bg border-3 border-raw-ink font-mono text-sm font-bold uppercase tracking-[0.12em] transition-colors duration-100;
+}
+
+.raw-btn-primary:hover {
+  @apply bg-raw-bg text-raw-ink;
+}
+
+.raw-btn-primary:active {
+  @apply bg-raw-ink text-raw-bg border-5;
+}
+
+.raw-btn-secondary {
+  @apply inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-raw-bg text-raw-ink border-3 border-raw-ink font-mono text-sm font-bold uppercase tracking-[0.12em] transition-colors duration-100;
+}
+
+.raw-btn-secondary:hover {
+  @apply bg-raw-ink text-raw-bg;
+}
+
+.raw-btn-secondary:active {
+  @apply border-5;
+}
+
+.raw-btn-inverted {
+  @apply inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-raw-bg text-raw-ink border-3 border-raw-bg font-mono text-sm font-bold uppercase tracking-[0.12em] transition-colors duration-100;
+}
+
+.raw-btn-inverted:hover {
+  @apply bg-raw-ink text-raw-bg;
+}
+
+.raw-btn-inverted:active {
+  @apply border-5;
+}
+
+/* Native modal dialog styled with RawBlock structural borders and scroll containment */
+dialog.raw-dialog {
+  padding: 0;
+  margin: auto;
+  border: 5px solid #000000;
+  border-radius: 0;
+  background: #ffffff;
+  color: #000000;
+  max-width: min(48rem, calc(100vw - 1.5rem));
+  max-height: min(90dvh, 880px);
+  width: 100%;
+  overflow-y: auto;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+
+  opacity: 0;
+  transition-property: opacity, display, overlay;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.raw-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.raw-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transition-property: background-color, display, overlay;
+  transition-duration: 0.16s;
+  transition-timing-function: ease-out;
+  transition-behavior: allow-discrete;
+}
+
+dialog.raw-dialog[open]:where(:not([data-closing])) {
+  opacity: 1;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+dialog.raw-dialog[open]:where(:not([data-closing]))::backdrop {
+  background-color: rgba(0, 0, 0, 0.72);
+
+  @starting-style {
+    background-color: rgba(0, 0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.raw-dialog,
+  dialog.raw-dialog::backdrop {
+    transition-duration: 0.01ms;
+  }
 }

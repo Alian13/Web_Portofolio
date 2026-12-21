@@ -1,261 +1,448 @@
 <template>
-  <section id="projects" class="section-container py-12 md:py-20">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-      <div class="mb-16">
-        <h2 class="text-4xl md:text-5xl font-bold mb-4 gradient-text">Projects</h2>
-        <div class="w-20 h-1 bg-gradient-to-r from-cyber-primary to-cyber-secondary rounded-full" />
+  <section id="projects" class="raw-inverted bg-raw-ink text-raw-bg border-b-5 border-raw-ink">
+    <div class="max-w-[1180px] mx-auto px-4 sm:px-6 py-14 md:py-24">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 md:mb-14">
+        <div>
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-invertMuted mb-2">
+            03 / Deliverables
+          </p>
+          <h2
+            class="font-display text-raw-bg uppercase leading-[1.05]"
+            style="font-size: clamp(1.85rem, 4vw, 3rem)"
+          >
+            Selected Projects
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Filter projects by category">
+          <button
+            v-for="cat in categories"
+            :key="cat"
+            type="button"
+            :aria-pressed="activeCategory === cat"
+            :class="[
+              'min-h-[44px] px-4 py-2 border-2 border-raw-bg font-mono text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-100',
+              activeCategory === cat
+                ? 'bg-raw-bg text-raw-ink'
+                : 'bg-raw-ink text-raw-bg hover:bg-raw-bg hover:text-raw-ink',
+            ]"
+            @click="activeCategory = cat"
+          >
+            {{ cat }}
+          </button>
+        </div>
       </div>
 
-      <!-- Projects Grid - Minimalist View -->
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        <GlassCard
-          v-for="project in projects"
-          :key="project.id"
-          @click="openProjectDetail(project)"
-          class="overflow-hidden group cursor-pointer hover:shadow-[0_0_40px_rgba(0,212,255,0.4)] transition-all duration-300 hover:scale-105 flex flex-col"
+      <!-- Empty state for filters or empty dataset (R-27) -->
+      <div v-if="!filteredProjects.length" class="border-3 border-raw-bg p-8 sm:p-10 text-center">
+        <p class="font-mono text-sm text-raw-invertMuted mb-5">
+          No projects match the "{{ activeCategory }}" category.
+        </p>
+        <button
+          type="button"
+          class="raw-btn-inverted"
+          @click="activeCategory = 'All'"
         >
-          <!-- Project Image - Full Width -->
-          <div class="relative h-56 overflow-hidden rounded-lg mb-4">
-            <img
-              :src="project.image"
-              :alt="project.title"
-              class="w-full h-full object-cover object-top group-hover:scale-110 transition-transform duration-300"
-            />
-            <div
-              class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent opacity-60"
-            />
+          Show All Projects
+        </button>
+      </div>
 
-            <!-- Status Badge -->
+      <div v-else class="space-y-8">
+        <!-- Lead project spotlight breaks grid uniformity to mark flagship work (R-14) -->
+        <article
+          v-if="leadProject"
+          class="border-5 border-raw-bg bg-raw-ink grid grid-cols-1 lg:grid-cols-12"
+        >
+          <div class="lg:col-span-7 border-b-3 lg:border-b-0 lg:border-r-3 border-raw-bg bg-raw-sunken">
+            <img
+              v-if="leadProject.image"
+              :src="leadProject.image"
+              :alt="leadProject.title"
+              width="800"
+              height="500"
+              loading="lazy"
+              decoding="async"
+              class="w-full aspect-[16/10] object-cover object-top block"
+            />
             <div
-              v-if="project.status"
-              :class="[
-                'absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-bold transition-all',
-                project.status === 'In Progress'
-                  ? 'bg-yellow-500/80 text-yellow-900 animate-pulse'
-                  : 'bg-green-500/80 text-green-900',
-              ]"
+              v-else
+              class="w-full aspect-[16/10] flex items-center justify-center bg-raw-ink text-raw-invertMuted font-mono text-xs uppercase"
             >
-              {{ project.status }}
+              No preview image provided
             </div>
           </div>
 
-          <!-- Project Content - Minimal -->
-          <div class="px-4 pb-4 flex flex-col flex-1">
-            <h3
-              class="text-xl font-bold text-cyber-primary mb-2 group-hover:text-cyber-secondary transition-colors"
-            >
-              {{ project.title }}
-            </h3>
+          <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="px-2.5 py-1 bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-wider">
+                  Featured / 01
+                </span>
+                <span
+                  v-if="leadProject.category"
+                  class="px-2.5 py-1 border-2 border-raw-bg font-mono text-xs uppercase tracking-wider text-raw-bg"
+                >
+                  {{ leadProject.category }}
+                </span>
+              </div>
 
-            <!-- Description and Tech Preview - Flex Grow -->
-            <div class="flex-1 flex flex-col">
-              <p class="flex-1 text-cyber-textSecondary text-sm line-clamp-2">
+              <h3 class="font-display text-2xl sm:text-3xl text-raw-bg leading-tight mb-3">
+                {{ leadProject.title }}
+              </h3>
+
+              <p class="text-sm sm:text-base text-raw-invertMuted leading-relaxed mb-5">
+                {{ leadProject.description }}
+              </p>
+
+              <ul class="flex flex-wrap gap-1.5">
+                <li
+                  v-for="tech in (leadProject.technologies || []).slice(0, 5)"
+                  :key="tech"
+                  class="px-2 py-1 border border-raw-bg/60 font-mono text-[11px] uppercase text-raw-bg"
+                >
+                  {{ tech }}
+                </li>
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              class="raw-btn-inverted w-full"
+              @click="openProjectDetail(leadProject)"
+            >
+              Inspect Case Details
+            </button>
+          </div>
+        </article>
+
+        <!-- Remaining projects: 1-col mobile, 2-col tablet, 3-col desktop -->
+        <div v-if="secondaryProjects.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <article
+            v-for="project in secondaryProjects"
+            :key="project.id"
+            class="border-3 border-raw-bg bg-raw-ink flex flex-col"
+          >
+            <div class="border-b-3 border-raw-bg bg-raw-sunken">
+              <img
+                v-if="project.image"
+                :src="project.image"
+                :alt="project.title"
+                width="640"
+                height="400"
+                loading="lazy"
+                decoding="async"
+                class="w-full aspect-[16/10] object-cover object-top block"
+              />
+              <div
+                v-else
+                class="w-full aspect-[16/10] flex items-center justify-center bg-raw-ink text-raw-invertMuted font-mono text-xs uppercase"
+              >
+                No preview image
+              </div>
+            </div>
+
+            <div class="p-5 sm:p-6 flex flex-col flex-1">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <span
+                  v-if="project.category"
+                  class="font-mono text-[11px] font-bold uppercase tracking-wider text-raw-invertMuted"
+                >
+                  {{ project.category }}
+                </span>
+                <span
+                  v-if="project.status"
+                  class="px-2 py-0.5 border border-raw-bg font-mono text-[11px] uppercase text-raw-bg"
+                >
+                  {{ project.status }}
+                </span>
+              </div>
+
+              <h3 class="font-display text-xl text-raw-bg leading-snug mb-2">
+                {{ project.title }}
+              </h3>
+
+              <p class="text-sm text-raw-invertMuted leading-relaxed line-clamp-3 mb-5 flex-1">
                 {{ project.description }}
               </p>
 
-              <!-- Technologies Preview -->
-              <div class="flex flex-wrap gap-1 mt-auto pt-3">
-                <span
-                  v-for="(tech, idx) in project.technologies.slice(0, 3)"
+              <ul class="flex flex-wrap gap-1.5 mb-5">
+                <li
+                  v-for="tech in (project.technologies || []).slice(0, 3)"
                   :key="tech"
-                  class="px-2 py-1 rounded text-xs bg-cyber-primary bg-opacity-20 text-cyber-primary"
+                  class="px-2 py-0.5 border border-raw-bg/50 font-mono text-[11px] uppercase text-raw-bg"
                 >
                   {{ tech }}
-                </span>
-                <span
-                  v-if="project.technologies.length > 3"
-                  class="px-2 py-1 rounded text-xs text-cyber-textSecondary"
+                </li>
+                <li
+                  v-if="(project.technologies || []).length > 3"
+                  class="px-2 py-0.5 font-mono text-[11px] text-raw-invertMuted"
                 >
                   +{{ project.technologies.length - 3 }}
-                </span>
-              </div>
-            </div>
+                </li>
+              </ul>
 
-            <!-- Learn More Button -->
-            <button
-              class="w-full px-3 py-2 mt-4 rounded-lg bg-gradient-to-r from-cyber-primary to-cyber-secondary text-cyber-bg font-medium hover:shadow-[0_0_20px_rgba(0,212,255,0.5)] transition-all text-sm"
-            >
-              Learn More
-            </button>
-          </div>
-        </GlassCard>
+              <button
+                type="button"
+                class="raw-btn-inverted w-full"
+                @click="openProjectDetail(project)"
+              >
+                Inspect Details
+              </button>
+            </div>
+          </article>
+        </div>
       </div>
     </div>
 
-    <!-- Project Detail Modal -->
-    <div
-      v-if="selectedProject"
-      class="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-      @click="closeProjectDetail"
+    <dialog
+      ref="dialogRef"
+      closedby="any"
+      aria-labelledby="project-dialog-title"
+      class="raw-dialog"
+      @close="handleNativeClose"
     >
-      <GlassCard @click.stop class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl">
-        <!-- Close Button -->
-        <button
-          @click="closeProjectDetail"
-          class="absolute top-4 right-4 w-10 h-10 rounded-full hover:bg-cyber-primary/20 transition-colors flex items-center justify-center z-10"
+      <div v-if="selectedProject">
+        <div
+          class="flex items-center justify-between gap-4 px-5 sm:px-6 py-4 border-b-3 border-raw-ink bg-raw-bg sticky top-0 z-10"
         >
-          <svg
-            class="w-6 h-6 text-cyber-primary"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
+          <span class="font-mono text-xs font-bold uppercase tracking-wider text-raw-muted">
+            {{ selectedProject.category || 'Project Specification' }}
+          </span>
+          <button
+            ref="closeBtnRef"
+            type="button"
+            autofocus
+            class="min-h-[44px] px-4 border-3 border-raw-ink bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-wider hover:bg-raw-ink hover:text-raw-bg transition-colors duration-100"
+            @click="requestCloseDialog"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
+            Close [ESC]
+          </button>
+        </div>
 
-        <!-- Project Header Image -->
-        <div class="relative h-64 overflow-hidden rounded-lg mb-6">
+        <div v-if="selectedProject.image" class="border-b-3 border-raw-ink bg-raw-sunken">
           <img
             :src="selectedProject.image"
             :alt="selectedProject.title"
-            class="w-full h-full object-cover object-top"
+            width="960"
+            height="540"
+            class="w-full aspect-[16/9] object-cover object-top block"
           />
-
-          <!-- Status Badge in Modal -->
-          <div
-            v-if="selectedProject.status"
-            :class="[
-              'absolute top-4 right-4 px-4 py-2 rounded-full font-bold transition-all',
-              selectedProject.status === 'In Progress'
-                ? 'bg-yellow-500/90 text-yellow-900 text-sm animate-pulse'
-                : 'bg-green-500/90 text-green-900 text-sm',
-            ]"
-          >
-            {{ selectedProject.status }}
-          </div>
         </div>
 
-        <div class="p-6">
-          <!-- Title & Description -->
-          <h2 class="text-3xl font-bold text-cyber-primary mb-2">{{ selectedProject.title }}</h2>
-          <p class="text-cyber-textSecondary mb-6 leading-relaxed">
-            {{ selectedProject.description }}
-          </p>
+        <div class="p-6 sm:p-8 space-y-6">
+          <div>
+            <h1 id="project-dialog-title" class="font-display text-2xl sm:text-3xl text-raw-ink leading-tight mb-3">
+              {{ selectedProject.title }}
+            </h1>
+            <p class="text-base text-raw-muted leading-relaxed">
+              {{ selectedProject.description }}
+            </p>
+          </div>
 
-          <!-- Requirements Section -->
-          <div class="mb-6 pb-6 border-b border-cyber-primary/20">
-            <h3 class="text-xl font-bold text-cyber-secondary mb-4 flex items-center gap-2">
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-              Requirements & Features
-            </h3>
-            <div class="grid gap-3">
-              <div
+          <div v-if="selectedProject.requirements?.length" class="pt-5 border-t-3 border-raw-ink">
+            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-ink mb-4">
+              Delivered Features &amp; Scope
+            </h2>
+            <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <li
                 v-for="req in selectedProject.requirements"
                 :key="req"
-                class="flex gap-2 text-cyber-textSecondary"
+                class="flex items-start gap-2.5 text-sm text-raw-ink leading-relaxed"
               >
-                <span class="text-cyber-primary">▸</span>
+                <span class="font-mono font-bold shrink-0" aria-hidden="true">/</span>
                 <span>{{ req }}</span>
-              </div>
-            </div>
+              </li>
+            </ul>
           </div>
 
-          <!-- Technologies -->
-          <div class="mb-6">
-            <h3 class="text-xl font-bold text-cyber-secondary mb-4">Technologies Used</h3>
-            <div class="flex flex-wrap gap-2">
-              <span
+          <div class="pt-5 border-t-3 border-raw-ink">
+            <h2 class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-ink mb-3">
+              Stack
+            </h2>
+            <ul class="flex flex-wrap gap-2">
+              <li
                 v-for="tech in selectedProject.technologies"
                 :key="tech"
-                class="px-3 py-1 rounded-full text-sm bg-cyber-primary bg-opacity-20 text-cyber-primary hover:bg-opacity-40 transition-all"
+                class="px-3 py-1 border-2 border-raw-ink font-mono text-xs font-bold uppercase text-raw-ink"
               >
                 {{ tech }}
-              </span>
-            </div>
+              </li>
+            </ul>
           </div>
 
-          <!-- Action Links -->
           <div
             v-if="selectedProject.github || selectedProject.demo"
-            :class="[
-              'flex pt-6 border-t border-cyber-primary/20',
-              selectedProject.github && selectedProject.demo ? 'gap-4' : 'gap-0',
-            ]"
+            class="flex flex-col sm:flex-row gap-3 pt-5 border-t-3 border-raw-ink"
           >
             <a
               v-if="selectedProject.github"
               :href="selectedProject.github"
               target="_blank"
-              rel="noopener"
-              :class="[
-                'px-4 py-3 rounded-lg border border-cyber-primary text-cyber-primary hover:bg-cyber-primary/10 transition-all font-medium text-center flex items-center justify-center gap-2',
-                selectedProject.github && selectedProject.demo ? 'flex-1' : 'flex-1',
-              ]"
+              rel="noopener noreferrer"
+              class="raw-btn-secondary flex-1"
             >
-              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
-                <path
-                  d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.002 12.002 0 0024 12c0-6.63-5.37-12-12-12z"
-                />
-              </svg>
-              GitHub
+              Open GitHub Repository
             </a>
             <a
               v-if="selectedProject.demo"
               :href="selectedProject.demo"
               target="_blank"
-              rel="noopener"
-              :class="[
-                'px-4 py-3 rounded-lg bg-gradient-to-r from-cyber-primary to-cyber-secondary text-cyber-bg hover:shadow-[0_0_20px_rgba(0,212,255,0.5)] transition-all font-medium text-center flex items-center justify-center gap-2',
-                selectedProject.github && selectedProject.demo ? 'flex-1' : 'flex-1',
-              ]"
+              rel="noopener noreferrer"
+              class="raw-btn-primary flex-1"
             >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                />
-              </svg>
-              View Project
+              Open Live Site
             </a>
           </div>
         </div>
-      </GlassCard>
-    </div>
+      </div>
+    </dialog>
   </section>
 </template>
 
 <script setup>
-import { ref } from 'vue'
-import GlassCard from '@/components/common/GlassCard.vue'
-import { portfolioData } from '@/utils/portfolio-data'
+import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
+import { usePortfolioStore } from '@/stores/portfolio'
 
+const store = usePortfolioStore()
+const dialogRef = ref(null)
+const closeBtnRef = ref(null)
 const selectedProject = ref(null)
+const activeCategory = ref('All')
 
-const projects = portfolioData.projects.map((project) => ({
-  ...project,
-  requirements: project.requirements || [
-    'Scalable architecture design',
-    'Enterprise-level implementation',
-    'Security-focused approach',
-    'Real-time monitoring and analytics',
-  ],
-}))
+const projects = computed(() =>
+  store.data.projects.map((project) => ({
+    ...project,
+    requirements: project.requirements || [],
+  })),
+)
 
-const openProjectDetail = (project) => {
+const categories = computed(() => {
+  const unique = new Set(projects.value.map((p) => p.category).filter(Boolean))
+  return ['All', ...unique]
+})
+
+const filteredProjects = computed(() => {
+  if (activeCategory.value === 'All') return projects.value
+  return projects.value.filter((p) => p.category === activeCategory.value)
+})
+
+const leadProject = computed(() => filteredProjects.value[0] || null)
+const secondaryProjects = computed(() => filteredProjects.value.slice(1))
+
+// Feature probe for discrete display transitions (Firefox top-layer exit fallback)
+let supportsDisplayTransition
+const canTransitionDisplay = () => {
+  if (supportsDisplayTransition !== undefined) return supportsDisplayTransition
+  if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+    return false
+  }
+  const probe = document.createElement('div')
+  probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;'
+  document.body.appendChild(probe)
+  const initialDisplay = getComputedStyle(probe).display
+  probe.style.display = 'none'
+  supportsDisplayTransition =
+    initialDisplay === 'block' && getComputedStyle(probe).display === 'block'
+  probe.remove()
+  return supportsDisplayTransition
+}
+
+const supportsTopLayerExit = () =>
+  Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay()
+
+const openProjectDetail = async (project) => {
   selectedProject.value = project
-  document.body.style.overflow = 'hidden'
+  await nextTick()
+  const dialog = dialogRef.value
+  if (!dialog || dialog.open) return
+  dialog.removeAttribute('data-closing')
+  dialog.showModal()
+  closeBtnRef.value?.focus()
 }
 
-const closeProjectDetail = () => {
-  selectedProject.value = null
-  document.body.style.overflow = 'auto'
+const requestCloseDialog = async () => {
+  const dialog = dialogRef.value
+  if (!dialog || !dialog.open) return
+
+  if (!supportsTopLayerExit()) {
+    dialog.setAttribute('data-closing', '')
+    const animations = dialog.getAnimations({ subtree: true })
+    if (animations.length > 0) {
+      await Promise.race([
+        Promise.allSettled(animations.map((a) => a.finished)),
+        new Promise((resolve) => setTimeout(resolve, 300)),
+      ])
+    }
+    if (!dialog.hasAttribute('data-closing')) return
+    dialog.removeAttribute('data-closing')
+  }
+
+  dialog.close()
 }
+
+const handleNativeClose = () => {
+  const dialog = dialogRef.value
+  if (dialog) {
+    dialog.returnValue = ''
+    dialog.removeAttribute('data-closing')
+  }
+  selectedProject.value = null
+}
+
+let cleanupDialogListeners = null
+
+onMounted(() => {
+  const dialog = dialogRef.value
+  if (!dialog) return
+
+  const handleCancel = (event) => {
+    if (!supportsTopLayerExit()) {
+      event.preventDefault()
+      requestCloseDialog()
+    }
+  }
+  dialog.addEventListener('cancel', handleCancel)
+
+  // Light-dismiss fallback for browsers without native closedby support
+  let pressedOutside = false
+  const isOutside = (e) => {
+    const r = dialog.getBoundingClientRect()
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+  }
+  const handlePointerDown = (e) => {
+    pressedOutside = isOutside(e)
+  }
+  const handlePointerUp = (e) => {
+    if (pressedOutside && isOutside(e)) {
+      requestCloseDialog()
+    }
+    pressedOutside = false
+  }
+
+  const needsClosedByFallback = !('closedBy' in HTMLDialogElement.prototype)
+  if (needsClosedByFallback) {
+    dialog.addEventListener('pointerdown', handlePointerDown)
+    dialog.addEventListener('pointerup', handlePointerUp)
+  }
+
+  cleanupDialogListeners = () => {
+    dialog.removeEventListener('cancel', handleCancel)
+    if (needsClosedByFallback) {
+      dialog.removeEventListener('pointerdown', handlePointerDown)
+      dialog.removeEventListener('pointerup', handlePointerUp)
+    }
+  }
+})
+
+onUnmounted(() => {
+  cleanupDialogListeners?.()
+})
 </script>
 
 <style scoped>
-.line-clamp-2 {
+.line-clamp-3 {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
