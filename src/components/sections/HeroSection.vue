@@ -66,7 +66,7 @@
           <figure class="border-5 border-raw-ink bg-raw-sunken">
             <div class="bg-raw-sunken flex items-end justify-center pt-6 px-4 overflow-hidden">
               <img
-                src="/profile.png"
+                :src="profileImage"
                 :alt="`Portrait of ${store.data.personal.fullName || store.data.personal.name}`"
                 fetchpriority="high"
                 width="385"
@@ -92,6 +92,7 @@ import { computed } from 'vue'
 import { usePortfolioStore } from '@/stores/portfolio'
 
 const store = usePortfolioStore()
+const profileImage = `${import.meta.env.BASE_URL}profile.png`
 
 const roleSummary = computed(() => {
   const titles = store.data.personal.title || []

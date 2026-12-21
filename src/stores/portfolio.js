@@ -40,9 +40,28 @@ const cloneDefaultData = () =>
     }),
   )
 
+const defaultProjectsById = new Map(defaultPortfolioData.projects.map((p) => [p.id, p.image]))
+
+// Remap stale dev/hashed Vite paths saved in Supabase to the current build's bundled asset URL.
+const resolveProjectImage = (image, id) => {
+  if (!image || typeof image !== 'string') return defaultProjectsById.get(id) || ''
+  if (/^(https?:\/\/|data:image\/)/i.test(image)) return image
+  if (image.includes('/src/assets/') || image.includes('/assets/')) {
+    return defaultProjectsById.get(id) || image
+  }
+  return image
+}
+
 const mergeWithDefaults = (incoming) => {
   const base = cloneDefaultData()
   if (!incoming || typeof incoming !== 'object') return base
+
+  const mergedProjects = Array.isArray(incoming.projects)
+    ? incoming.projects.map((p) => ({
+        ...p,
+        image: resolveProjectImage(p.image, p.id),
+      }))
+    : base.projects
 
   return {
     ...base,
@@ -55,7 +74,7 @@ const mergeWithDefaults = (incoming) => {
       ? incoming.certifications
       : base.certifications,
     experience: Array.isArray(incoming.experience) ? incoming.experience : base.experience,
-    projects: Array.isArray(incoming.projects) ? incoming.projects : base.projects,
+    projects: mergedProjects,
   }
 }
 
