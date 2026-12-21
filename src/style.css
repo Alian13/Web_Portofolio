@@ -7,12 +7,41 @@
   --raw-bg: #ffffff;
   --raw-ink: #000000;
   --raw-muted: #3f3f46;
+  --raw-subtle: #52525b;
   --raw-sunken: #f0f0f0;
+  --raw-hover: #e8e8e8;
   --raw-link: #0000ff;
-  --raw-error: #cc0000;
+  --raw-panel-bg: #000000;
+  --raw-panel-ink: #ffffff;
+  --raw-panel-muted: #d4d4d8;
   --raw-success: #008000;
+  --raw-error: #cc0000;
+  --raw-warn: #9a3412;
+  --raw-disabled-border: #cccccc;
+  --raw-disabled-bg: #f5f5f5;
   --scrollbar-thumb: #000000;
   --scrollbar-track: #f0f0f0;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --raw-bg: #0a0a0a;
+  --raw-ink: #f4f4f5;
+  --raw-muted: #d4d4d8;
+  --raw-subtle: #a1a1aa;
+  --raw-sunken: #171717;
+  --raw-hover: #222222;
+  --raw-link: #93c5fd;
+  --raw-panel-bg: #141414;
+  --raw-panel-ink: #ffffff;
+  --raw-panel-muted: #d4d4d8;
+  --raw-success: #4ade80;
+  --raw-error: #f87171;
+  --raw-warn: #fdba74;
+  --raw-disabled-border: #3f3f46;
+  --raw-disabled-bg: #18181b;
+  --scrollbar-thumb: #d4d4d8;
+  --scrollbar-track: #171717;
 }
 
 html {
@@ -58,7 +87,6 @@ html {
     @apply font-display tracking-tight;
   }
 
-  /* Base pointer affordance for all native interactive controls (R-39) */
   a[href],
   button:not(:disabled),
   summary,
@@ -86,7 +114,6 @@ html {
   }
 }
 
-/* RawBlock hyperlink reserved blue (#0000FF) */
 .raw-hyperlink {
   color: var(--raw-link);
   text-decoration: underline;
@@ -125,25 +152,28 @@ html {
 }
 
 .raw-btn-inverted {
-  @apply inline-flex items-center justify-center min-h-[48px] px-6 py-3 bg-raw-bg text-raw-ink border-3 border-raw-bg font-mono text-sm font-bold uppercase tracking-[0.12em] transition-colors duration-100;
+  @apply inline-flex items-center justify-center min-h-[48px] px-6 py-3 border-3 font-mono text-sm font-bold uppercase tracking-[0.12em] transition-colors duration-100;
+  background-color: var(--raw-panel-ink);
+  color: var(--raw-panel-bg);
+  border-color: var(--raw-panel-ink);
 }
 
 .raw-btn-inverted:hover {
-  @apply bg-raw-ink text-raw-bg;
+  background-color: var(--raw-panel-bg);
+  color: var(--raw-panel-ink);
 }
 
 .raw-btn-inverted:active {
   @apply border-5;
 }
 
-/* Native modal dialog styled with RawBlock structural borders and scroll containment */
 dialog.raw-dialog {
   padding: 0;
   margin: auto;
-  border: 5px solid #000000;
+  border: 5px solid var(--raw-ink);
   border-radius: 0;
-  background: #ffffff;
-  color: #000000;
+  background: var(--raw-bg);
+  color: var(--raw-ink);
   max-width: min(48rem, calc(100vw - 1.5rem));
   max-height: min(90dvh, 880px);
   width: 100%;
@@ -181,7 +211,7 @@ dialog.raw-dialog[open]:where(:not([data-closing])) {
 }
 
 dialog.raw-dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(0, 0, 0, 0.72);
+  background-color: rgba(0, 0, 0, 0.76);
 
   @starting-style {
     background-color: rgba(0, 0, 0, 0);

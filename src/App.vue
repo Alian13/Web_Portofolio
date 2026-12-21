@@ -28,6 +28,7 @@ const handleSecretShortcut = (e) => {
 }
 
 onMounted(() => {
+  store.initTheme()
   store.loadContent()
   store.checkSession()
   checkSecretHash()

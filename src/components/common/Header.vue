@@ -9,8 +9,8 @@
           {{ store.data.personal.name }}
         </a>
 
-        <div class="hidden lg:flex items-center gap-6">
-          <ul class="flex items-center gap-1">
+        <div class="hidden lg:flex items-center gap-3">
+          <ul class="flex items-center gap-1 mr-2">
             <li v-for="item in navItems" :key="item.id">
               <a
                 :href="`#${item.id}`"
@@ -27,6 +27,16 @@
             </li>
           </ul>
 
+          <button
+            type="button"
+            :aria-pressed="store.theme === 'dark'"
+            :aria-label="store.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+            class="inline-flex items-center justify-center min-h-[44px] px-3.5 border-3 border-raw-ink bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-[0.1em] hover:bg-raw-ink hover:text-raw-bg transition-colors duration-100"
+            @click="store.toggleTheme()"
+          >
+            {{ store.theme === 'dark' ? 'Light' : 'Dark' }}
+          </button>
+
           <a
             v-if="store.data.personal.cvUrl"
             :href="store.data.personal.cvUrl"
@@ -38,15 +48,27 @@
           </a>
         </div>
 
-        <button
-          type="button"
-          class="lg:hidden inline-flex items-center justify-center min-h-[44px] min-w-[76px] px-4 border-3 border-raw-ink bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-[0.12em] hover:bg-raw-ink hover:text-raw-bg transition-colors duration-100"
-          :aria-expanded="mobileMenuOpen"
-          aria-controls="mobile-nav-drawer"
-          @click="mobileMenuOpen = !mobileMenuOpen"
-        >
-          {{ mobileMenuOpen ? 'Close' : 'Menu' }}
-        </button>
+        <div class="lg:hidden flex items-center gap-2">
+          <button
+            type="button"
+            :aria-pressed="store.theme === 'dark'"
+            :aria-label="store.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+            class="inline-flex items-center justify-center min-h-[44px] px-3 border-3 border-raw-ink bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-[0.1em] hover:bg-raw-ink hover:text-raw-bg transition-colors duration-100"
+            @click="store.toggleTheme()"
+          >
+            {{ store.theme === 'dark' ? 'Light' : 'Dark' }}
+          </button>
+
+          <button
+            type="button"
+            class="inline-flex items-center justify-center min-h-[44px] min-w-[76px] px-4 border-3 border-raw-ink bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-[0.12em] hover:bg-raw-ink hover:text-raw-bg transition-colors duration-100"
+            :aria-expanded="mobileMenuOpen"
+            aria-controls="mobile-nav-drawer"
+            @click="mobileMenuOpen = !mobileMenuOpen"
+          >
+            {{ mobileMenuOpen ? 'Close' : 'Menu' }}
+          </button>
+        </div>
       </div>
 
       <div

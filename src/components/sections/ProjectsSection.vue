@@ -1,13 +1,13 @@
 <template>
-  <section id="projects" class="raw-inverted bg-raw-ink text-raw-bg border-b-5 border-raw-ink">
+  <section id="projects" class="raw-inverted bg-raw-panelBg text-raw-panelInk border-b-5 border-raw-ink">
     <div class="max-w-[1180px] mx-auto px-4 sm:px-6 py-14 md:py-24">
       <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 md:mb-14">
         <div>
-          <p class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-invertMuted mb-2">
+          <p class="font-mono text-xs font-bold uppercase tracking-[0.14em] text-raw-panelMuted mb-2">
             03 / Deliverables
           </p>
           <h2
-            class="font-display text-raw-bg uppercase leading-[1.05]"
+            class="font-display text-raw-panelInk uppercase leading-[1.05]"
             style="font-size: clamp(1.85rem, 4vw, 3rem)"
           >
             Selected Projects
@@ -21,10 +21,10 @@
             type="button"
             :aria-pressed="activeCategory === cat"
             :class="[
-              'min-h-[44px] px-4 py-2 border-2 border-raw-bg font-mono text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-100',
+              'min-h-[44px] px-4 py-2 border-2 border-raw-panelInk font-mono text-xs font-bold uppercase tracking-[0.1em] transition-colors duration-100',
               activeCategory === cat
-                ? 'bg-raw-bg text-raw-ink'
-                : 'bg-raw-ink text-raw-bg hover:bg-raw-bg hover:text-raw-ink',
+                ? 'bg-raw-panelInk text-raw-panelBg'
+                : 'bg-raw-panelBg text-raw-panelInk hover:bg-raw-panelInk hover:text-raw-panelBg',
             ]"
             @click="activeCategory = cat"
           >
@@ -34,8 +34,8 @@
       </div>
 
       <!-- Empty state for filters or empty dataset (R-27) -->
-      <div v-if="!filteredProjects.length" class="border-3 border-raw-bg p-8 sm:p-10 text-center">
-        <p class="font-mono text-sm text-raw-invertMuted mb-5">
+      <div v-if="!filteredProjects.length" class="border-3 border-raw-panelInk p-8 sm:p-10 text-center">
+        <p class="font-mono text-sm text-raw-panelMuted mb-5">
           No projects match the "{{ activeCategory }}" category.
         </p>
         <button
@@ -51,9 +51,9 @@
         <!-- Lead project spotlight breaks grid uniformity to mark flagship work (R-14) -->
         <article
           v-if="leadProject"
-          class="border-5 border-raw-bg bg-raw-ink grid grid-cols-1 lg:grid-cols-12"
+          class="border-5 border-raw-panelInk bg-raw-panelBg grid grid-cols-1 lg:grid-cols-12"
         >
-          <div class="lg:col-span-7 border-b-3 lg:border-b-0 lg:border-r-3 border-raw-bg bg-raw-sunken">
+          <div class="lg:col-span-7 border-b-3 lg:border-b-0 lg:border-r-3 border-raw-panelInk bg-raw-sunken">
             <img
               v-if="leadProject.image"
               :src="leadProject.image"
@@ -66,7 +66,7 @@
             />
             <div
               v-else
-              class="w-full aspect-[16/10] flex items-center justify-center bg-raw-ink text-raw-invertMuted font-mono text-xs uppercase"
+              class="w-full aspect-[16/10] flex items-center justify-center bg-raw-panelBg text-raw-panelMuted font-mono text-xs uppercase"
             >
               No preview image provided
             </div>
@@ -75,22 +75,22 @@
           <div class="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div>
               <div class="flex items-center justify-between gap-2 mb-4">
-                <span class="px-2.5 py-1 bg-raw-bg text-raw-ink font-mono text-xs font-bold uppercase tracking-wider">
+                <span class="px-2.5 py-1 bg-raw-panelInk text-raw-panelBg font-mono text-xs font-bold uppercase tracking-wider">
                   Featured / 01
                 </span>
                 <span
                   v-if="leadProject.category"
-                  class="px-2.5 py-1 border-2 border-raw-bg font-mono text-xs uppercase tracking-wider text-raw-bg"
+                  class="px-2.5 py-1 border-2 border-raw-panelInk font-mono text-xs uppercase tracking-wider text-raw-panelInk"
                 >
                   {{ leadProject.category }}
                 </span>
               </div>
 
-              <h3 class="font-display text-2xl sm:text-3xl text-raw-bg leading-tight mb-3">
+              <h3 class="font-display text-2xl sm:text-3xl text-raw-panelInk leading-tight mb-3">
                 {{ leadProject.title }}
               </h3>
 
-              <p class="text-sm sm:text-base text-raw-invertMuted leading-relaxed mb-5">
+              <p class="text-sm sm:text-base text-raw-panelMuted leading-relaxed mb-5">
                 {{ leadProject.description }}
               </p>
 
@@ -98,7 +98,7 @@
                 <li
                   v-for="tech in (leadProject.technologies || []).slice(0, 5)"
                   :key="tech"
-                  class="px-2 py-1 border border-raw-bg/60 font-mono text-[11px] uppercase text-raw-bg"
+                  class="px-2 py-1 border border-raw-panelMuted font-mono text-[11px] uppercase text-raw-panelInk"
                 >
                   {{ tech }}
                 </li>
@@ -120,9 +120,9 @@
           <article
             v-for="project in secondaryProjects"
             :key="project.id"
-            class="border-3 border-raw-bg bg-raw-ink flex flex-col"
+            class="border-3 border-raw-panelInk bg-raw-panelBg flex flex-col"
           >
-            <div class="border-b-3 border-raw-bg bg-raw-sunken">
+            <div class="border-b-3 border-raw-panelInk bg-raw-sunken">
               <img
                 v-if="project.image"
                 :src="project.image"
@@ -135,7 +135,7 @@
               />
               <div
                 v-else
-                class="w-full aspect-[16/10] flex items-center justify-center bg-raw-ink text-raw-invertMuted font-mono text-xs uppercase"
+                class="w-full aspect-[16/10] flex items-center justify-center bg-raw-panelBg text-raw-panelMuted font-mono text-xs uppercase"
               >
                 No preview image
               </div>
@@ -145,23 +145,23 @@
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span
                   v-if="project.category"
-                  class="font-mono text-[11px] font-bold uppercase tracking-wider text-raw-invertMuted"
+                  class="font-mono text-[11px] font-bold uppercase tracking-wider text-raw-panelMuted"
                 >
                   {{ project.category }}
                 </span>
                 <span
                   v-if="project.status"
-                  class="px-2 py-0.5 border border-raw-bg font-mono text-[11px] uppercase text-raw-bg"
+                  class="px-2 py-0.5 border border-raw-panelInk font-mono text-[11px] uppercase text-raw-panelInk"
                 >
                   {{ project.status }}
                 </span>
               </div>
 
-              <h3 class="font-display text-xl text-raw-bg leading-snug mb-2">
+              <h3 class="font-display text-xl text-raw-panelInk leading-snug mb-2">
                 {{ project.title }}
               </h3>
 
-              <p class="text-sm text-raw-invertMuted leading-relaxed line-clamp-3 mb-5 flex-1">
+              <p class="text-sm text-raw-panelMuted leading-relaxed line-clamp-3 mb-5 flex-1">
                 {{ project.description }}
               </p>
 
@@ -169,13 +169,13 @@
                 <li
                   v-for="tech in (project.technologies || []).slice(0, 3)"
                   :key="tech"
-                  class="px-2 py-0.5 border border-raw-bg/50 font-mono text-[11px] uppercase text-raw-bg"
+                  class="px-2 py-0.5 border border-raw-panelMuted font-mono text-[11px] uppercase text-raw-panelInk"
                 >
                   {{ tech }}
                 </li>
                 <li
                   v-if="(project.technologies || []).length > 3"
-                  class="px-2 py-0.5 font-mono text-[11px] text-raw-invertMuted"
+                  class="px-2 py-0.5 font-mono text-[11px] text-raw-panelMuted"
                 >
                   +{{ project.technologies.length - 3 }}
                 </li>

@@ -4,6 +4,7 @@ import { portfolioData as defaultPortfolioData } from '@/utils/portfolio-data'
 import { supabase, isSupabaseConfigured } from '@/lib/supabase'
 
 const LOCAL_STORAGE_KEY = 'portfolio_cms_content_v1'
+const THEME_STORAGE_KEY = 'portfolio_theme'
 const MAX_FAILED_ATTEMPTS = 5
 const LOCKOUT_MS = 30_000
 
@@ -80,6 +81,7 @@ const mergeWithDefaults = (incoming) => {
 
 export const usePortfolioStore = defineStore('portfolio', () => {
   const data = ref(cloneDefaultData())
+  const theme = ref('light')
   const adminOpen = ref(false)
   const user = ref(null)
   const localUnlocked = ref(false)
@@ -93,6 +95,37 @@ export const usePortfolioStore = defineStore('portfolio', () => {
   const isAuthenticated = computed(() =>
     isSupabaseConfigured ? Boolean(user.value) : localUnlocked.value,
   )
+
+  const applyTheme = (nextTheme) => {
+    const resolved = nextTheme === 'dark' ? 'dark' : 'light'
+    theme.value = resolved
+    document.documentElement.dataset.theme = resolved
+    const metaTheme = document.querySelector('meta[name="theme-color"]')
+    if (metaTheme) {
+      metaTheme.setAttribute('content', resolved === 'dark' ? '#0A0A0A' : '#FFFFFF')
+    }
+  }
+
+  const initTheme = () => {
+    const attrTheme = document.documentElement.dataset.theme
+    if (attrTheme === 'dark' || attrTheme === 'light') {
+      applyTheme(attrTheme)
+      return
+    }
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)
+    if (saved === 'dark' || saved === 'light') {
+      applyTheme(saved)
+      return
+    }
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    applyTheme(prefersDark ? 'dark' : 'light')
+  }
+
+  const toggleTheme = () => {
+    const next = theme.value === 'dark' ? 'light' : 'dark'
+    applyTheme(next)
+    localStorage.setItem(THEME_STORAGE_KEY, next)
+  }
 
   const openAdmin = () => {
     lastError.value = ''
@@ -284,6 +317,7 @@ export const usePortfolioStore = defineStore('portfolio', () => {
 
   return {
     data,
+    theme,
     adminOpen,
     user,
     isAuthenticated,
@@ -292,6 +326,8 @@ export const usePortfolioStore = defineStore('portfolio', () => {
     isSaving,
     lastError,
     isSupabaseConfigured,
+    initTheme,
+    toggleTheme,
     openAdmin,
     closeAdmin,
     checkSession,
