@@ -83,14 +83,6 @@
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <a
-              :href="selectedCert.safeUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="raw-btn-secondary !min-h-[44px] !py-2 !px-4 !text-xs"
-            >
-              Open in Drive
-            </a>
             <button
               ref="closeBtnRef"
               type="button"
